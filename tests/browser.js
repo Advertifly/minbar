@@ -67,7 +67,7 @@ async function run(engine) {
     await click('settings');await page.click('[data-size=large]');await click('save');
     await page.screenshot({path:'test-output/'+engine.name()+'-read.png'});
     await click('stop');await click('done');await click('start');
-    await page.fill('#key','fake-test-key');
+    await page.fill('#key','fake-test\\.key');
     await page.check('#remember');
     await click('save');
     if (!await page.evaluate(()=>!!window.AudioContext)) {
@@ -85,7 +85,7 @@ async function run(engine) {
     await wait('Listening').catch(async e=>{console.error(await page.locator('body').innerText());throw e});
     await page.waitForFunction(()=>window.signal);
     assert.equal(await page.evaluate(()=>window.config.translation.target_language),'en');
-    assert.deepEqual(await page.evaluate(()=>window.protocols),['soniox-api-key','fake-test-key']);
+    assert.deepEqual(await page.evaluate(()=>window.protocols),['soniox-api-key','fake-test.key']);
     assert.equal(await page.locator('#captions p').textContent(),'May change');
     await click('stop'); await wait('Stopped');
     assert.equal(await page.locator('#captions p').textContent(),'May peace.');

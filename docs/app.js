@@ -1,4 +1,5 @@
 import { Session } from './session.js';
+import { cleanKey } from './speech.js';
 import { remember, restore } from './storage.js';
 
 const $ = id => document.getElementById(id);
@@ -42,7 +43,7 @@ let key = '', saved = false, setup = false, session, sample, timer, wake;
 let elapsed = 0, since, line, finalText, tentative;
 $('start').disabled = $('settings').disabled = true;
 restore().then(value => {
-  key = value;
+  key = cleanKey(value);
   saved = !!key;
 }).catch(() => {}).finally(() => { $('start').disabled = $('settings').disabled = false; });
 
@@ -50,7 +51,7 @@ function settings(first = false) {
   setup = first;
   $('title').textContent = first ? 'Connect Soniox' : 'Settings';
   $('save').textContent = first ? 'Start listening' : 'Done';
-  $('key').placeholder = key ? 'Key connected ••••••••' : 'Paste your key';
+  $('key').placeholder = key ? 'Key added ••••••••' : 'Paste your key';
   $('remember').checked = saved;
   $('access').hidden = !!session || !!sample;
   $('forget').hidden = !key;
@@ -81,7 +82,7 @@ $('forget').onclick = async () => {
 };
 $('save').onclick = async () => {
   if ($('access').hidden) return $('prefs').close();
-  const next = $('key').value.trim() || key;
+  const next = cleanKey($('key').value) || key;
   if ((setup && !next) || /\s/.test(next)) return problem('Paste a valid Soniox API key first.');
   const persist = !!next && $('remember').checked;
   const changed = saved !== persist || (persist && next !== key);

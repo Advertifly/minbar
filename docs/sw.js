@@ -1,4 +1,4 @@
-const cacheName = 'minbar-v1';
+const cacheName = 'minbar-v2';
 const files = [
   './','./index.html','./manifest.webmanifest','./style.css','./app.js',
   './session.js','./speech.js','./microphone.js','./storage.js',

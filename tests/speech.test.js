@@ -1,8 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { english, config } from '../docs/speech.js';
+import { english, config, cleanKey } from '../docs/speech.js';
 import vm from 'node:vm';
 import fs from 'node:fs';
+
+test('cleans escaped periods and preserves unescaped key characters', () => {
+  assert.equal(cleanKey('  test.one\\.two-_  '), 'test.one.two-_');
+  assert.equal(cleanKey('test.one.two-_'), 'test.one.two-_');
+});
 
 test('English only, finalized words and tentative changes stay separate', () => {
   assert.deepEqual(english([

@@ -1,5 +1,10 @@
 export const endpoint = 'wss://stt-rt.soniox.com/transcribe-websocket';
 
+// Some messaging clients escape periods when copying formatted text.
+export function cleanKey(value) {
+  return value.trim().replaceAll('\\.', '.');
+}
+
 export const config = {
   model: 'stt-rt-v6',
   audio_format: 'pcm_s16le', sample_rate: 16000, num_channels: 1,
