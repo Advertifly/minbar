@@ -35,22 +35,33 @@ export class Session {
       this.mic.onprocessorerror = () => this.finish(interrupted);
       this.source = this.ctx.createMediaStreamSource(stream);
       const ws = this.ws = new WebSocket(endpoint, ['soniox-api-key', key]);
+      // Keep up to four seconds of 100 ms frames in memory during the handshake.
+      // Otherwise a slow connection cuts off words spoken right after the tap.
+      this.opening = [];
+      this.mic.port.onmessage = ({data}) => {
+        if (this.closed || this.flushed) return;
+        if (data === null) return this.flush();
+        if (ws.readyState === 0) {
+          if (this.opening.length === 40) this.opening.shift();
+          this.opening.push(data);
+          return;
+        }
+        if (ws.readyState !== 1) return;
+        if (ws.bufferedAmount > 160000) return this.finish(offline);
+        ws.send(data);
+        this.lastAudio = Date.now();
+      };
+      this.source.connect(this.mic).connect(this.ctx.destination);
       ws.onopen = () => {
         if (this.closed) return;
         ws.send(JSON.stringify(config(target)));
+        for (const frame of this.opening) ws.send(frame);
+        this.opening.length = 0;
         this.lastAudio = this.lastPacket = Date.now();
         this.watchdog = setInterval(() => {
           if (Date.now() - this.lastAudio > 5000) this.finish(interrupted);
           else if (Date.now() - this.lastPacket > 18000) this.finish(offline);
         }, 1000);
-        this.mic.port.onmessage = ({data}) => {
-          if (this.closed || ws.readyState !== 1 || this.flushed) return;
-          if (data === null) return this.flush();
-          if (ws.bufferedAmount > 160000) return this.finish(offline);
-          ws.send(data);
-          this.lastAudio = Date.now();
-        };
-        this.source.connect(this.mic).connect(this.ctx.destination);
       };
       ws.onmessage = ({data}) => {
         if (this.closed) return;
@@ -96,6 +107,7 @@ export class Session {
   finish(reason = '') {
     if (this.closed) return;
     this.closed = true;
+    this.opening = undefined;
     clearTimeout(this.timeout);
     clearTimeout(this.flushTimer);
     clearTimeout(this.muteTimer);

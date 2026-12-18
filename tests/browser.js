@@ -34,7 +34,11 @@ async function run(engine) {
         constructor(url,protocols){
           window.socket=this;
           window.protocols=protocols;
-          setTimeout(()=>{this.readyState=1;this.onopen()},5);
+          setTimeout(()=>{
+            this.readyState=1;
+            this.onopen();
+            window.sentAtOpen=this.first===true;
+          },600);
         }
         emit(data){this.onmessage({data:JSON.stringify(data)})}
         send(data){
@@ -64,7 +68,7 @@ async function run(engine) {
     assert.equal(await page.inputValue('#target'),'fr');
     await page.screenshot({path:'test-output/'+engine.name()+'-home.png'});
     await click('theme'); await click('sample');await wait('Sample captions');
-    assert.match(await page.innerText('#captions'),/Louange à Allah/);
+    await page.waitForFunction(()=>document.querySelector('#captions p').textContent.includes('Louange à Allah'));
     assert.equal(await page.getAttribute('#captions','lang'),'fr');
     assert.equal(await page.evaluate(()=>window.count),0);
     await click('settings');await page.click('[data-size=large]');await click('save');
@@ -74,7 +78,7 @@ async function run(engine) {
     await page.reload();
     assert.equal(await page.inputValue('#target'),'en');
     await click('sample');await wait('Sample captions');
-    assert.match(await page.innerText('#captions'),/All praise/);
+    await page.waitForFunction(()=>document.querySelector('#captions p').textContent.includes('All praise'));
     await click('stop');await click('done');await click('start');
     await page.fill('#key','fake-test\\.key');
     await page.check('#remember');
@@ -93,9 +97,10 @@ async function run(engine) {
     }
     await wait('Listening').catch(async e=>{console.error(await page.locator('body').innerText());throw e});
     await page.waitForFunction(()=>window.signal);
+    assert.equal(await page.evaluate(()=>window.sentAtOpen),true);
     assert.equal(await page.evaluate(()=>window.config.translation.target_language),'en');
     assert.deepEqual(await page.evaluate(()=>window.protocols),['soniox-api-key','fake-test.key']);
-    assert.equal(await page.locator('#captions p').textContent(),'May change');
+    await page.waitForFunction(()=>document.querySelector('#captions p').textContent==='May change');
     await click('stop'); await wait('Stopped');
     assert.equal(await page.locator('#captions p').textContent(),'May peace.');
     assert.equal(await page.evaluate(()=>window.track.readyState),'ended');

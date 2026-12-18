@@ -1,4 +1,5 @@
 import { Session } from './session.js';
+import { CaptionPacer } from './pace.js';
 import { cleanKey } from './speech.js';
 import { scanSetup } from './pair.js';
 import { remember, restore } from './storage.js';
@@ -45,7 +46,7 @@ sizes.forEach(b => b.onclick = () => { resize(b.dataset.size); store('size', b.d
 resize(store('size') || 'medium');
 
 let key = '', saved = false, setup = false, session, sample, timer, wake;
-let elapsed = 0, since, line, finalText, tentative;
+let elapsed = 0, since, line, finalText, tentative, pacer;
 $('start').disabled = $('settings').disabled = true;
 restore().then(value => {
   key = cleanKey(value);
@@ -141,14 +142,20 @@ $('save').onclick = async () => {
 };
 
 const scroll = $('scroll');
-function follow() {
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let lastScroll = 0;
+function follow(smooth = false) {
   $('latest').hidden = true;
-  scroll.scrollTop = scroll.scrollHeight;
+  scroll.scrollTo({top:scroll.scrollHeight, behavior:smooth && !reducedMotion.matches ? 'smooth' : 'auto'});
+  lastScroll = scroll.scrollTop;
 }
 scroll.onscroll = () => {
-  $('latest').hidden = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 48;
+  const distance = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight;
+  if (distance < 12) $('latest').hidden = true;
+  else if (scroll.scrollTop < lastScroll) $('latest').hidden = false;
+  lastScroll = scroll.scrollTop;
 };
-$('latest').onclick = follow;
+$('latest').onclick = () => follow();
 function paragraph() {
   line = document.createElement('p');
   finalText = document.createTextNode('');
@@ -166,7 +173,7 @@ function write({final, pending}) {
   const prefix = finalText.length ? final : final.trimStart();
   finalText.appendData(prefix);
   tentative.textContent = finalText.length ? pending : pending.trimStart();
-  if ($('latest').hidden) follow();
+  if ($('latest').hidden && scroll.scrollHeight > scroll.scrollTop + scroll.clientHeight + 1) follow(true);
 }
 function clock() {
   const seconds = Math.floor((elapsed + (since ? Date.now() - since : 0)) / 1000);
@@ -189,6 +196,7 @@ async function keepAwake() {
   } catch { /* May be unavailable in Low Power Mode. */ }
 }
 function prepare(demo) {
+  pacer = new CaptionPacer(write);
   $('captions').lang = target.value;
   scroll.setAttribute('aria-label', target.value === 'fr' ? 'French captions' : 'English captions');
   $('home').hidden = true;
@@ -210,6 +218,19 @@ function end(message = '') {
   clock();
   wake?.release().catch(() => {});
   wake = undefined;
+  $('indicator').hidden = true;
+  $('stop').disabled = true;
+  $('state').textContent = 'Finishing…';
+  if (sample) {
+    clearInterval(sample);
+    pacer.finish();
+    complete(message);
+  } else {
+    pacer.drain(() => complete(message));
+  }
+}
+function complete(message) {
+  pacer = undefined;
   session = undefined;
   $('stop').hidden = $('indicator').hidden = true;
   $('done').hidden = false;
@@ -220,7 +241,6 @@ function end(message = '') {
   $('notice').hidden = !message;
   if (line) tentative.textContent = '';
   line = undefined;
-  clearInterval(sample);
   sample = undefined;
 }
 
@@ -228,7 +248,7 @@ function start() {
   if (!key) return settings(true);
   if (session || sample) return;
   prepare(false);
-  session = new Session({status: text => { $('state').textContent = text; }, ready, write, end});
+  session = new Session({status: text => { $('state').textContent = text; }, ready, write: packet => pacer.push(packet), end});
   session.start(key, target.value);
   keepAwake();
 }
@@ -261,11 +281,12 @@ $('sample').onclick = () => {
     + 'Perhaps it was a neighbour who brought you food, or a friend who listened when you needed someone to talk to. '
     + 'A small act can bring great comfort. As we leave the mosque today, let us think of one person we can help.';
   const words = text.split(' ');
-  write({final:words.splice(0,5).join(' '),pending:''});
-  sample = setInterval(() => {
+  function nextPhrase() {
     if (!words.length) return end();
-    write({final:' ' + words.shift(), pending:words.length ? ' ' + words[0] : ''});
-  }, 330);
+    pacer.push({final:' ' + words.splice(0,6).join(' '), pending:''});
+  }
+  sample = setInterval(nextPhrase, 1360);
+  nextPhrase();
   ready();
 };
 
