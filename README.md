@@ -1,18 +1,20 @@
 # Minbar
 
-A personal, silent Arabic-to-English khutba caption reader. [Open Minbar](https://advertifly.github.io/minbar/).
+A personal, silent khutba caption reader. [Open Minbar](https://advertifly.github.io/minbar/). Arabic speech is translated into French by default. Tap **Français** to switch to English before listening. The app remembers your selection.
 
 ## iPhone setup
 
 1. Open the link in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if offered. Launch from the new icon before entering your key.
 2. Choose **Try a sample** for a scripted preview that uses no microphone, API key or credit.
 3. Create a dedicated API key in the [Soniox console](https://console.soniox.com/) with real-time speech recognition enabled. Check credit and [pricing](https://soniox.com/pricing). Keep the key private.
-4. Tap **Start listening**, enter your key, and optionally choose **Remember on this device** on a personal device. Allow the microphone. Try it with clear Arabic speech from another device before going to the mosque.
+4. Tap **Start listening**. If you have a private Minbar setup code, use **Scan setup QR**. It fills in your key and selects **Remember on this device**. You can also enter the key manually. Save only on a personal device. Allow the microphone and try clear Arabic speech from another device.
 5. Keep the app open and the screen unlocked. An internet connection is required for translation. Use only where you have permission to stream audio. Follow local mosque rules.
 
 **Stop listening** releases the microphone. Wait briefly for the final words. Tap **Resume** to continue or **Done** to clear the text. Scroll back freely and tap **Jump to latest** to catch up. Settings changes the caption size. The moon switches to a darker display.
 
 ## Privacy and limitations
+
+Treat a private setup QR like a password. Anyone who scans it can use the key. Keep it off shared screens and close it after setup. Camera frames are decoded locally with the bundled jsQR library (Apache 2.0, license in `docs/assets/scanner-license.txt`).
 
 Audio streams over a secure WebSocket directly from the browser to [Soniox](https://soniox.com/) for processing. Review the provider's terms and privacy information before use. Minbar does not record audio or persist the transcript. GitHub Pages serves static files and receives normal page requests. The service worker caches only app assets. There is no app backend, analytics or shared API key.
 

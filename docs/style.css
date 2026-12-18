@@ -35,6 +35,10 @@ header{padding:calc(env(safe-area-inset-top) + clamp(16px,4vh,44px)) max(4.2vw,e
 h1{font:465 clamp(54px,min(7.2vw,9.6dvh),98px)/1 News,Georgia,serif;letter-spacing:-.055em}
 .language{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:clamp(17px,2.2dvh,21px);font-weight:500;color:var(--muted)}
 .language svg{color:var(--accent);stroke-width:1.65}
+.picker{position:relative;display:flex;align-items:center}
+#target{appearance:none;-webkit-appearance:none;cursor:pointer;background:var(--glass);border:1px solid var(--line);border-radius:24px;color:var(--ink);font:inherit;font-weight:600;min-height:44px;padding:0 37px 0 16px}
+#target option{color:var(--ink);background:var(--paper)}
+.picker svg{position:absolute;right:12px;width:18px;pointer-events:none;stroke-width:2}
 #start{margin-top:clamp(44px,8.4dvh,94px);flex-direction:column;gap:clamp(30px,4.8dvh,52px);font-size:clamp(21px,2.7dvh,27px);font-weight:630;letter-spacing:-.045em}
 .audio{display:flex;align-items:center;gap:calc(var(--size) * .26)}
 .mic{display:grid;place-items:center;width:var(--size);height:var(--size);position:relative;border-radius:50%;color:#fffef4;background:linear-gradient(155deg,#139187,#03665e 60%,#02564f);box-shadow:inset 0 2px 2px #ffffff60,inset 0 -2px 4px #00352e4a,0 9px 21px #07564a42,0 0 0 calc(var(--size) * .095) #45a09026;transition:transform .2s}
@@ -81,6 +85,11 @@ dialog .circle{background:var(--line);width:44px}
 .sizes button:last-child{font-size:23px}
 #access{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 #forget{font-size:14px;color:var(--danger)}
+#scan{margin-top:12px;border:1px solid var(--line);border-radius:14px;width:100%;color:var(--accent);font-weight:600;background:var(--glass)}
+#camera{width:min(100%,260px);aspect-ratio:1;object-fit:cover;margin:12px auto 0;border-radius:14px;background:#000;display:block}
+#access.scanning .manual{display:none}
+#access.scanning + #tips{display:none}
+#access.scanning ~ #save{display:none}
 #key{width:100%;height:48px;background:var(--glass);border-radius:12px;border:1px solid var(--line);margin-top:10px;padding-inline:12px}
 .remember{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
 input[type=checkbox]{width:18px;height:18px;accent-color:#07675f;margin:0}

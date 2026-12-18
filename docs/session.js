@@ -1,4 +1,4 @@
-import { endpoint, config, english, serviceError } from './speech.js';
+import { endpoint, config, captions, serviceError } from './speech.js';
 
 const offline = 'Connection lost. Check your internet and resume. Some words may be missing.';
 const interrupted = 'Microphone interrupted. Keep Minbar open and tap Resume.';
@@ -6,7 +6,7 @@ const interrupted = 'Microphone interrupted. Keep Minbar open and tap Resume.';
 export class Session {
   constructor(ui) { this.ui = ui; }
 
-  async start(key) {
+  async start(key, target) {
     if (!navigator.onLine) return this.finish(offline);
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
       return this.finish('Open the secure app in an updated version of Safari to use the microphone.');
@@ -37,7 +37,7 @@ export class Session {
       const ws = this.ws = new WebSocket(endpoint, ['soniox-api-key', key]);
       ws.onopen = () => {
         if (this.closed) return;
-        ws.send(JSON.stringify(config));
+        ws.send(JSON.stringify(config(target)));
         this.lastAudio = this.lastPacket = Date.now();
         this.watchdog = setInterval(() => {
           if (Date.now() - this.lastAudio > 5000) this.finish(interrupted);
@@ -63,7 +63,7 @@ export class Session {
           this.connected = true;
           this.ui.ready();
         }
-        if (msg.tokens?.length) this.ui.write(english(msg.tokens));
+        if (msg.tokens?.length) this.ui.write(captions(msg.tokens, target));
         if (msg.finished) this.finish(this.stopping ? '' : 'Session ended. Tap Resume to keep listening.');
       };
       ws.onerror = ws.onclose = () => this.finish(offline);

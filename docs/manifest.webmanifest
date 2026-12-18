@@ -1,6 +1,6 @@
 {
   "id":"./","name":"Minbar | Live Khutba","short_name":"Minbar",
-  "description":"Follow the Arabic khutba with live English captions.",
+  "description":"Follow the Arabic khutba with live French or English captions.",
   "lang":"en","start_url":"./","scope":"./","display":"standalone",
   "background_color":"#d0e6df","theme_color":"#d0e6df",
   "icons":[

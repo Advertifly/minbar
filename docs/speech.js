@@ -5,28 +5,29 @@ export function cleanKey(value) {
   return value.trim().replaceAll('\\.', '.');
 }
 
-export const config = {
+export const config = target => ({
   model: 'stt-rt-v6',
   audio_format: 'pcm_s16le', sample_rate: 16000, num_channels: 1,
   language_hints: ['ar'],
   enable_language_identification: true,
-  translation: { type: 'one_way', target_language: 'en' },
+  translation: { type: 'one_way', target_language: target },
   context: {
     general: [
       { key: 'domain', value: 'Islam' },
       { key: 'setting', value: 'An imam delivering a Friday khutba in Arabic at a mosque, including Quran and Hadith quotations.' }
     ],
     terms: ['خطبة الجمعة', 'رسول الله', 'التقوى', 'القرآن الكريم', 'الصلاة والسلام', 'عباد الله', 'السنة النبوية'],
-    translation_terms: [{source:'الله', target:'Allah'}, {source:'القرآن', target:'the Quran'}]
+    translation_terms: [{source:'الله', target:'Allah'}, {source:'القرآن', target:target === 'fr' ? 'le Coran' : 'the Quran'}]
   }
-};
+});
 
 // Each packet replaces the tentative tail. Final words arrive only once.
-export function english(tokens) {
+export function captions(tokens, target) {
   let final = '', pending = '';
   for (const t of tokens) {
     if (!t.text || /^<(end|fin)>$/.test(t.text)) continue;
-    if (t.translation_status !== 'translation' && !(t.language === 'en' && t.translation_status !== 'original')) continue;
+    if (t.translation_status === 'original') continue;
+    if (t.language ? t.language !== target : t.translation_status !== 'translation') continue;
     if (t.is_final) final += t.text;
     else pending += t.text;
   }

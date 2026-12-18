@@ -37,7 +37,15 @@
   </header>
   <main id="home">
     <h1>Live Khutba</h1>
-    <p class="language">Arabic <svg viewBox="0 0 24 24" aria-label="to"><path d="M3 12h17m-6-6 6 6-6 6"/></svg> English</p>
+    <div class="language">Arabic <svg viewBox="0 0 24 24" aria-label="to"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+      <label class="picker">
+        <select id="target" aria-label="Translate Arabic into">
+          <option value="fr" lang="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+    </div>
     <button id="start">
       <span class="audio"><span class="wave"></span>
         <span class="mic"><svg><use href="#mike"/></svg></span>
@@ -48,8 +56,8 @@
   </main>
   <main id="reader" hidden>
     <div class="status"><span id="indicator" hidden></span><span id="state" role="status"></span><time id="clock"></time></div>
-    <div id="scroll" tabindex="0" aria-label="English captions">
-      <div id="captions" lang="en"><div id="waiting"></div></div>
+    <div id="scroll" tabindex="0" aria-label="French captions">
+      <div id="captions" lang="fr"><div id="waiting" lang="en"></div></div>
     </div>
     <button id="latest" class="pill" hidden>Jump to latest ↓</button>
     <div id="notice" role="alert" hidden></div>
@@ -70,10 +78,15 @@
     </div>
     <div id="access">
       <div class="row"><label for="key">Soniox API key</label><button id="forget" hidden>Forget key</button></div>
-      <input id="key" type="password" placeholder="Paste your key" autocomplete="off" autocapitalize="none" spellcheck="false">
-      <label class="remember"><input id="remember" type="checkbox">Remember on this device</label>
-      <p>Use a dedicated key with real-time speech access from the <a href="https://console.soniox.com/" rel="noreferrer" target="_blank">Soniox console</a>. Translation uses your Soniox credit.</p>
-      <p>Audio streams directly to Soniox. Minbar saves no audio or captions. Use only with permission.</p>
+      <video id="camera" muted playsinline hidden></video>
+      <button id="scan">Scan setup QR</button>
+      <p id="scanState" role="status" hidden></p>
+      <div class="manual">
+        <input id="key" type="password" placeholder="Paste your key" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <label class="remember"><input id="remember" type="checkbox">Remember on this device</label>
+        <p>Use a dedicated key with real-time speech access from the <a href="https://console.soniox.com/" rel="noreferrer" target="_blank">Soniox console</a>. Translation uses your Soniox credit.</p>
+        <p>Audio streams directly to Soniox. Minbar saves no audio or captions. Use only with permission.</p>
+      </div>
       <p id="problem" role="alert" hidden></p>
     </div>
     <p id="tips">Keep Minbar open and the screen unlocked. Live translations can contain mistakes.</p>

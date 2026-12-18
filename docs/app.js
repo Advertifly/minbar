@@ -1,5 +1,6 @@
 import { Session } from './session.js';
 import { cleanKey } from './speech.js';
+import { scanSetup } from './pair.js';
 import { remember, restore } from './storage.js';
 
 const $ = id => document.getElementById(id);
@@ -30,6 +31,10 @@ $('theme').onclick = () => {
   store('night', root.classList.contains('dark'));
 };
 
+const target = $('target');
+target.value = store('language') === 'en' ? 'en' : 'fr';
+target.onchange = () => store('language', target.value);
+
 const sizes = document.querySelectorAll('[data-size]');
 function resize(size) {
   root.dataset.size = size;
@@ -55,12 +60,48 @@ function settings(first = false) {
   $('remember').checked = saved;
   $('access').hidden = !!session || !!sample;
   $('forget').hidden = !key;
+  $('scanState').hidden = true;
   $('problem').hidden = true;
   $('prefs').showModal();
 }
 $('settings').onclick = () => settings();
 $('close').onclick = () => $('prefs').close();
-$('prefs').onclose = () => { $('key').value = ''; };
+$('prefs').onclose = () => { stopCamera(); $('key').value = ''; };
+let camera;
+function stopCamera() {
+  camera?.abort();
+  camera = undefined;
+  $('access').classList.remove('scanning');
+  $('camera').hidden = $('scanState').hidden = true;
+  $('scan').textContent = 'Scan setup QR';
+  $('forget').hidden = !key;
+}
+$('scan').onclick = async () => {
+  if (camera) return stopCamera();
+  camera = new AbortController();
+  const {signal} = camera;
+  $('access').classList.add('scanning');
+  $('forget').hidden = $('problem').hidden = true;
+  $('camera').hidden = $('scanState').hidden = false;
+  $('scan').textContent = 'Cancel scan';
+  $('scanState').textContent = 'Point the camera at your private Minbar setup QR. Scanning stays on this device.';
+  try {
+    const scanned = await scanSetup($('camera'), signal);
+    if (signal.aborted) return;
+    stopCamera();
+    $('key').value = scanned;
+    $('remember').checked = true;
+    $('scanState').textContent = 'Key scanned. Continue to save it on this device.';
+    $('scanState').hidden = false;
+    $('save').scrollIntoView({block:'nearest'});
+  } catch (error) {
+    if (signal.aborted) return;
+    stopCamera();
+    problem(error.name === 'NotAllowedError' ? 'Allow camera access to scan your setup QR.' : 'Could not scan the setup QR. Check the camera and try again.');
+  }
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden && camera) stopCamera(); });
+window.addEventListener('pagehide', stopCamera);
 $('prefs').onclick = e => {
   if (e.target !== $('prefs')) return;
   const r = $('prefs').getBoundingClientRect();
@@ -148,6 +189,8 @@ async function keepAwake() {
   } catch { /* May be unavailable in Low Power Mode. */ }
 }
 function prepare(demo) {
+  $('captions').lang = target.value;
+  scroll.setAttribute('aria-label', target.value === 'fr' ? 'French captions' : 'English captions');
   $('home').hidden = true;
   $('reader').hidden = false;
   root.classList.add('reading');
@@ -186,7 +229,7 @@ function start() {
   if (session || sample) return;
   prepare(false);
   session = new Session({status: text => { $('state').textContent = text; }, ready, write, end});
-  session.start(key);
+  session.start(key, target.value);
   keepAwake();
 }
 $('start').onclick = $('resume').onclick = start;
@@ -208,10 +251,16 @@ $('done').onclick = () => {
 
 $('sample').onclick = () => {
   prepare(true);
-  const words = ('All praise is due to Allah. We ask Him for help and forgiveness. '
+  const text = target.value === 'fr'
+    ? 'Louange à Allah. Nous Lui demandons aide et pardon. '
+    + 'Mes chers frères et sœurs, souvenez-vous d’un geste de bonté que quelqu’un a eu envers vous sans rien attendre en retour. '
+    + 'Peut-être était-ce un voisin qui vous a apporté un repas ou un ami qui vous a écouté quand vous aviez besoin de parler. '
+    + 'Un petit geste peut apporter un grand réconfort. En quittant la mosquée aujourd’hui, pensons à une personne que nous pouvons aider.'
+    : 'All praise is due to Allah. We ask Him for help and forgiveness. '
     + 'My dear brothers and sisters, think of a time when someone showed you kindness without expecting anything in return. '
     + 'Perhaps it was a neighbour who brought you food, or a friend who listened when you needed someone to talk to. '
-    + 'A small act can bring great comfort. As we leave the mosque today, let us think of one person we can help.').split(' ');
+    + 'A small act can bring great comfort. As we leave the mosque today, let us think of one person we can help.';
+  const words = text.split(' ');
   write({final:words.splice(0,5).join(' '),pending:''});
   sample = setInterval(() => {
     if (!words.length) return end();
