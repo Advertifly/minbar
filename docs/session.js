@@ -1,9 +1,12 @@
 import { endpoint, config, captions, serviceError } from './speech.js';
+import { PauseDetector } from './pauses.js';
 
 const offline = 'Connection lost. Check your internet and resume. Some words may be missing.';
 const interrupted = 'Microphone interrupted. Keep Minbar open and tap Resume.';
 
 export class Session {
+  pauses = new PauseDetector();
+
   constructor(ui) { this.ui = ui; }
 
   async start(key, target) {
@@ -35,27 +38,33 @@ export class Session {
       this.mic.onprocessorerror = () => this.finish(interrupted);
       this.source = this.ctx.createMediaStreamSource(stream);
       const ws = this.ws = new WebSocket(endpoint, ['soniox-api-key', key]);
-      // Keep up to four seconds of 100 ms frames in memory during the handshake.
+      // Keep up to four seconds of 40 ms frames in memory during the handshake.
       // Otherwise a slow connection cuts off words spoken right after the tap.
       this.opening = [];
+      const sendFrame = data => {
+        ws.send(data);
+        this.lastAudio = Date.now();
+        if (!this.stopping && this.ui.lowDelay() && this.pauses.inspect(data, performance.now())) {
+          ws.send(JSON.stringify({type:'finalize'}));
+        }
+      };
       this.mic.port.onmessage = ({data}) => {
         if (this.closed || this.flushed) return;
         if (data === null) return this.flush();
         if (ws.readyState === 0) {
-          if (this.opening.length === 40) this.opening.shift();
+          if (this.opening.length === 100) this.opening.shift();
           this.opening.push(data);
           return;
         }
         if (ws.readyState !== 1) return;
         if (ws.bufferedAmount > 160000) return this.finish(offline);
-        ws.send(data);
-        this.lastAudio = Date.now();
+        sendFrame(data);
       };
       this.source.connect(this.mic).connect(this.ctx.destination);
       ws.onopen = () => {
         if (this.closed) return;
         ws.send(JSON.stringify(config(target)));
-        for (const frame of this.opening) ws.send(frame);
+        for (const frame of this.opening) sendFrame(frame);
         this.opening.length = 0;
         this.lastAudio = this.lastPacket = Date.now();
         this.watchdog = setInterval(() => {
@@ -74,7 +83,11 @@ export class Session {
           this.connected = true;
           this.ui.ready();
         }
-        if (msg.tokens?.length) this.ui.write(captions(msg.tokens, target));
+        if (msg.tokens?.length) {
+          const packet = captions(msg.tokens, target);
+          if (packet.final) this.pauses.translated(performance.now());
+          this.ui.write(packet);
+        }
         if (msg.finished) this.finish(this.stopping ? '' : 'Session ended. Tap Resume to keep listening.');
       };
       ws.onerror = ws.onclose = () => this.finish(offline);

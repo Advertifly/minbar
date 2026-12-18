@@ -13,6 +13,22 @@ function reader(t) {
   return {pacer, frames, tick: (ms=220) => t.mock.timers.tick(ms)};
 }
 
+test('low delay keeps the word sequence and shortens the display delay', t => {
+  const {pacer,frames,tick} = reader(t);
+  pacer.setLowDelay(true);
+  pacer.push({final:'Que la paix soit sur vous.',pending:''});
+  assert.deepEqual(frames,['Que']);
+  for(let i=1;i<=5;i++) {
+    tick(95);
+    assert.equal(frames.length,i+1);
+  }
+  assert.equal(frames.at(-1),'Que la paix soit sur vous.');
+  pacer.setLowDelay(false);
+  pacer.push({final:' Mes frères.',pending:''});
+  tick(100);
+  assert.equal(frames.at(-1),'Que la paix soit sur vous. Mes');
+});
+
 test('shows the first word immediately, then one at a time with punctuation', t => {
   const {pacer, frames, tick} = reader(t);
   pacer.push({final:'Que la paix d’Allah soit sur vous !',pending:''});

@@ -1,10 +1,10 @@
 // The phone may use 44.1 or 48 kHz. Average samples into 16 kHz mono
-// with a fractional clock, emitting 100 ms packets and no speaker signal.
+// with a fractional clock, emitting 40 ms packets and no speaker signal.
 class Microphone extends AudioWorkletProcessor {
   constructor() {
     super();
     this.phase = this.sum = this.count = this.index = 0;
-    this.buffer = new Int16Array(1600);
+    this.buffer = new Int16Array(640);
     this.port.onmessage = () => {
       this.stopped = true;
       if (this.index) this.port.postMessage(this.buffer.slice(0, this.index).buffer);
@@ -25,7 +25,7 @@ class Microphone extends AudioWorkletProcessor {
       this.sum = this.count = 0;
       if (this.index === this.buffer.length) {
         this.port.postMessage(this.buffer.buffer, [this.buffer.buffer]);
-        this.buffer = new Int16Array(1600);
+        this.buffer = new Int16Array(640);
         this.index = 0;
       }
     }

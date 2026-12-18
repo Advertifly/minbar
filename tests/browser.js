@@ -47,7 +47,7 @@ async function run(engine) {
             this.emit({finished:true});
           }else if(typeof data==='string'){
             window.config=JSON.parse(data);
-          }else if(!this.first && data.byteLength===3200){
+          }else if(!this.first && data.byteLength===1280){
             this.first=true;
             window.signal=new Int16Array(data).some(n=>n!==0);
             this.emit({tokens:[
@@ -55,7 +55,7 @@ async function run(engine) {
               {text:'May',translation_status:'translation',is_final:true},
               {text:' change',translation_status:'translation',is_final:false}
             ]});
-          }else if(data.byteLength===3200 && !window.signal){
+          }else if(data.byteLength===1280 && !window.signal){
             window.signal=new Int16Array(data).some(n=>n!==0);
           }
         }
@@ -71,12 +71,19 @@ async function run(engine) {
     await page.waitForFunction(()=>document.querySelector('#captions p').textContent.includes('Louange à Allah'));
     assert.equal(await page.getAttribute('#captions','lang'),'fr');
     assert.equal(await page.evaluate(()=>window.count),0);
-    await click('settings');await page.click('[data-size=large]');await click('save');
+    await click('settings');
+    assert.equal(await page.isChecked('#lowDelay'),true);
+    await page.uncheck('#lowDelay');
+    await page.click('[data-size=large]');await click('save');
     await page.screenshot({path:'test-output/'+engine.name()+'-read.png'});
     await click('stop');await click('done');
     await page.selectOption('#target','en');
     await page.reload();
     assert.equal(await page.inputValue('#target'),'en');
+    await click('settings');
+    assert.equal(await page.isChecked('#lowDelay'),false);
+    await page.check('#lowDelay');
+    await click('save');
     await click('sample');await wait('Sample captions');
     await page.waitForFunction(()=>document.querySelector('#captions p').textContent.includes('All praise'));
     await click('stop');await click('done');await click('start');
@@ -99,6 +106,11 @@ async function run(engine) {
     await page.waitForFunction(()=>window.signal);
     assert.equal(await page.evaluate(()=>window.sentAtOpen),true);
     assert.equal(await page.evaluate(()=>window.config.translation.target_language),'en');
+    await click('settings');
+    await page.screenshot({path:'test-output/'+engine.name()+'-timing.png'});
+    await page.uncheck('#lowDelay');
+    await click('save');
+    assert.equal(await page.evaluate(()=>window.count),1);
     assert.deepEqual(await page.evaluate(()=>window.protocols),['soniox-api-key','fake-test.key']);
     await page.waitForFunction(()=>document.querySelector('#captions p').textContent==='May change');
     await click('stop'); await wait('Stopped');

@@ -10,7 +10,9 @@ A personal, silent khutba caption reader. [Open Minbar](https://advertifly.githu
 4. Tap **Start listening**. If you have a private Minbar setup code, use **Scan setup QR**. It fills in your key and selects **Remember on this device**. You can also enter the key manually. Save only on a personal device. Allow the microphone and try clear Arabic speech from another device.
 5. Keep the app open and the screen unlocked. An internet connection is required for translation. Use only where you have permission to stream audio. Follow local mosque rules.
 
-Captions appear one word at a time. The translation service sometimes needs several seconds of Arabic before it sends a phrase. Minbar shows its first word immediately when idle and speeds up for longer phrases.
+**Low delay** is on by default. Minbar listens for short pauses in the audio and requests an earlier translation. The first word appears as soon as a phrase arrives on an idle screen, and the rest follow quickly, one at a time. Uninterrupted speech, echoes or a slow connection can still cause a delay of several seconds.
+
+Shorter phrases can lose context. If a translation sounds fragmented, open **Settings** and turn off **Low delay** for the original timing. You can switch while listening without restarting or entering your key again.
 
 **Stop listening** releases the microphone. Wait briefly for the final words. Tap **Resume** to continue or **Done** to clear the text. Scroll back freely and tap **Jump to latest** to catch up. Settings changes the caption size. The moon switches to a darker display.
 

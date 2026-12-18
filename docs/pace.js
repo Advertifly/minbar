@@ -1,12 +1,17 @@
 // Keep only text still awaiting display or confirmation. The service appends confirmed
 // text but can replace its whole draft, including words already on screen.
 export class CaptionPacer {
-  constructor(render) {
+  constructor(render, lowDelay = false) {
     this.render = render;
     this.confirmed = '';
     this.draft = '';
     this.preview = '';
-    this.interval = 220;
+    this.setLowDelay(lowDelay);
+  }
+
+  setLowDelay(enabled) {
+    this.lowDelay = enabled;
+    this.interval = enabled ? 95 : 220;
   }
 
   push({final, pending}) {
@@ -33,10 +38,13 @@ export class CaptionPacer {
     if (!left && this.onDrain) return this.finish();
     // A new burst starts immediately. Keep a steady beat inside it, but
     // accelerate on long phrases so the reader stays near live speech.
-    if (left) this.interval = Math.max(60, Math.min(this.interval, 2400 / left));
+    if (left) {
+      const budget = this.lowDelay ? 650 : 2400;
+      this.interval = Math.max(this.lowDelay ? 32 : 60, Math.min(this.interval, budget / left));
+    }
     if (this.timer) return;
-    if (!left && count <= seen) {
-      this.interval = 220;
+    if (!left && (this.lowDelay || count <= seen)) {
+      this.interval = this.lowDelay ? 95 : 220;
       return;
     }
     this.timer = setTimeout(() => {

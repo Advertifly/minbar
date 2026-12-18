@@ -83,6 +83,10 @@ dialog .circle{background:var(--line);width:44px}
 .sizes button{width:46px;border-radius:13px;font-size:19px}
 .sizes button:first-child{font-size:15px}
 .sizes button:last-child{font-size:23px}
+#timing{margin-top:10px}
+#timing label{min-height:44px;cursor:pointer}
+#timing p{margin-top:0}
+#timing #lowDelay{width:22px;height:22px}
 #access{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 #forget{font-size:14px;color:var(--danger)}
 #scan{margin-top:12px;border:1px solid var(--line);border-radius:14px;width:100%;color:var(--accent);font-weight:600;background:var(--glass)}

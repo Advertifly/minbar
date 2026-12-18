@@ -47,6 +47,12 @@ resize(store('size') || 'medium');
 
 let key = '', saved = false, setup = false, session, sample, timer, wake;
 let elapsed = 0, since, line, finalText, tentative, pacer;
+const lowDelay = $('lowDelay');
+lowDelay.checked = store('lowDelay') !== 'false';
+lowDelay.onchange = () => {
+  store('lowDelay', lowDelay.checked);
+  pacer?.setLowDelay(lowDelay.checked);
+};
 $('start').disabled = $('settings').disabled = true;
 restore().then(value => {
   key = cleanKey(value);
@@ -55,6 +61,7 @@ restore().then(value => {
 
 function settings(first = false) {
   setup = first;
+  $('timing').hidden = first;
   $('title').textContent = first ? 'Connect Soniox' : 'Settings';
   $('save').textContent = first ? 'Start listening' : 'Done';
   $('key').placeholder = key ? 'Key added ••••••••' : 'Paste your key';
@@ -196,7 +203,7 @@ async function keepAwake() {
   } catch { /* May be unavailable in Low Power Mode. */ }
 }
 function prepare(demo) {
-  pacer = new CaptionPacer(write);
+  pacer = new CaptionPacer(write, lowDelay.checked);
   $('captions').lang = target.value;
   scroll.setAttribute('aria-label', target.value === 'fr' ? 'French captions' : 'English captions');
   $('home').hidden = true;
@@ -248,7 +255,11 @@ function start() {
   if (!key) return settings(true);
   if (session || sample) return;
   prepare(false);
-  session = new Session({status: text => { $('state').textContent = text; }, ready, write: packet => pacer.push(packet), end});
+  session = new Session({
+    status: text => { $('state').textContent = text; },
+    lowDelay: () => lowDelay.checked,
+    ready, write: packet => pacer.push(packet), end
+  });
   session.start(key, target.value);
   keepAwake();
 }

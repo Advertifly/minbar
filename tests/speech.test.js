@@ -44,11 +44,11 @@ for (const sampleRate of [44100,48000,16000]) test('PCM conversion at '+sampleRa
   const node=new Processor();
   const signal=new Float32Array(sampleRate).fill(.5);
   for(let i=0;i<signal.length;i+=128) node.process([[signal.subarray(i,i+128)]]);
-  assert.equal(packets.length,10);
-  assert.equal(packets[0].byteLength,3200);
+  assert.equal(packets.length,25);
+  assert.equal(packets[0].byteLength,1280);
   assert.equal(new Int16Array(packets[3])[0],16384);
   node.process([[signal.slice(0,128)]]);
   node.port.onmessage();
-  assert.equal(packets.length,12);
+  assert.equal(packets.length,27);
   assert.equal(packets.at(-1),null);
 });
