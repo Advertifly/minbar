@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d0e6df">
+  <meta name="apple-mobile-web-app-title" content="Minbar">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' wss://stt-rt.soniox.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>Minbar | Live Khutba</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="mike" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 10v1.5a7 7 0 0 0 14 0V10M12 18.5V22M9 22h6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 5 Q7 3 9 4L20 11Q21 12 20 13L9 20Q7 21 7 19Z" fill="currentColor" stroke="none"/></symbol>
+  </defs></svg>
+  <div id="scene"></div>
+  <header>
+    <div class="wordmark"><img alt="" src="assets/mark.svg" width="38" height="38">Minbar</div>
+    <div class="actions">
+      <button class="circle" id="theme" aria-label="Night mode" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20.7 14.1A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14.1Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+      <button class="circle" id="settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="home">
+    <h1>Live Khutba</h1>
+    <p class="language">Arabic <svg viewBox="0 0 24 24" aria-label="to"><path d="M3 12h17m-6-6 6 6-6 6"/></svg> English</p>
+    <button id="start">
+      <span class="audio"><span class="wave"></span>
+        <span class="mic"><svg><use href="#mike"/></svg></span>
+      <span class="wave"></span></span>
+      Start listening
+    </button>
+    <button id="sample"><svg><use href="#play"/></svg>Try a sample</button>
+  </main>
+  <main id="reader" hidden>
+    <div class="status"><span id="indicator" hidden></span><span id="state" role="status"></span><time id="clock"></time></div>
+    <div id="scroll" tabindex="0" aria-label="English captions">
+      <div id="captions" lang="en"><div id="waiting"></div></div>
+    </div>
+    <button id="latest" class="pill" hidden>Jump to latest ↓</button>
+    <div id="notice" role="alert" hidden></div>
+    <footer>
+      <button id="stop" class="pill"><span class="square"></span><span id="stopLabel">Stop listening</span></button>
+      <button id="done" class="pill" hidden>Done</button>
+      <button id="resume" class="pill" hidden><svg><use href="#mike"/></svg>Resume</button>
+    </footer>
+  </main>
+  <dialog id="prefs" aria-labelledby="title">
+    <div class="heading"><h2 id="title">Settings</h2>
+      <button id="close" class="circle" aria-label="Close"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div class="row"><strong>Caption size</strong>
+      <div class="sizes" role="group" aria-label="Caption size">
+        <button data-size="small" aria-label="Small">A</button><button data-size="medium" aria-label="Medium">A</button><button data-size="large" aria-label="Large">A</button>
+      </div>
+    </div>
+    <div id="access">
+      <div class="row"><label for="key">Soniox API key</label><button id="forget" hidden>Forget key</button></div>
+      <input id="key" type="password" placeholder="Paste your key" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label class="remember"><input id="remember" type="checkbox">Remember on this device</label>
+      <p>Use a dedicated key with real-time speech access from the <a href="https://console.soniox.com/" rel="noreferrer" target="_blank">Soniox console</a>. Translation uses your Soniox credit.</p>
+      <p>Audio streams directly to Soniox. Minbar saves no audio or captions. Use only with permission.</p>
+      <p id="problem" role="alert" hidden></p>
+    </div>
+    <p id="tips">Keep Minbar open and the screen unlocked. Live translations can contain mistakes.</p>
+    <button id="save" class="pill">Done</button>
+  </dialog>
+</body>
+</html>
